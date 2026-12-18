@@ -30,5 +30,3 @@ la compilation et les tests avec Maven.
 mvn clean verify
 ```
 
-Le workflow est défini dans :
-`.github/workflows/ci.yml`
