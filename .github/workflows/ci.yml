@@ -91,3 +91,28 @@ jobs:
 
       - name: Lancer l'application
         run: timeout 30s java -jar roombook-api-1.0.0-SNAPSHOT.jar || true
+
+  docker:
+    needs: package
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+
+      - name: Connexion à Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ vars.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Construire et publier l'image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ${{ vars.DOCKERHUB_USERNAME }}/roombook-api:${{ github.sha }}
+            ${{ vars.DOCKERHUB_USERNAME }}/roombook-api:latest
