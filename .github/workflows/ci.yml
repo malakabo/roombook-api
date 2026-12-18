@@ -4,10 +4,8 @@ name: CI RoomBook
 on:
   push:
     branches: [main]
-
   pull_request:
     branches: [main]
-
   workflow_dispatch:
 
 jobs:
@@ -27,3 +25,16 @@ jobs:
 
       - name: Build et tests
         run: mvn -B -ntp clean verify
+
+      - name: Résumé des tests
+        if: always()
+        run: |
+          echo "## Résultats des tests" >> "$GITHUB_STEP_SUMMARY"
+          grep -h "Tests run" target/surefire-reports/*.txt >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Conserver les rapports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rapports-tests
+          path: target/surefire-reports/
